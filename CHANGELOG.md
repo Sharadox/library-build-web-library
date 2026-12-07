@@ -13,3 +13,15 @@ Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
 ## 0.2.0
 
 style-web-library's Sass helpers (`style-helper`) are on the Sass load path, so `@use "style-helper"` works in every library, test and site.
+
+## 0.1.2
+
+- American English; engines follows the Node.js LTS (#3)
+
+## 0.1.1
+
+- Build the current folder from the command (0.1.1) (#1)
+
+## 0.1.0
+
+- Start library-build-web-library (0.1.0)
