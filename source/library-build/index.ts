@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { compile } from "sass";
 import { buildPlan } from "@sharadox/library-build-web-library/build-plan";
-import { listFiles } from "@sharadox/library-build-web-library/list-file";
+import { listFiles } from "@sharadox/library-build-web-library/file-list";
 import { rewriteStyleImports } from "@sharadox/library-build-web-library/style-import";
 import type { LibraryBuildOptions } from "@sharadox/library-build-web-library/library-build/type";
 

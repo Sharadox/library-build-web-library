@@ -29,7 +29,7 @@ pnpm add -D typescript @sharadox/library-build-web-library
 | `…/library-build` | `buildLibrary({ root?, source?, output?, project?, print? })` | The same from code; defaults `.`, `source`, `distribution`, `tsconfig.build.json`, silent |
 | `…/build-plan`    | `buildPlan(files)`, `COPIED_EXTENSIONS`                       | Which files are compiled and copied                                                       |
 | `…/style-import`  | `rewriteStyleImports(code)`                                   | `.module.scss` → `.module.css` in import paths                                            |
-| `…/list-file`     | `listFiles(folder)`                                           | Every file below a folder, relative and sorted                                            |
+| `…/file-list`     | `listFiles(folder)`                                           | Every file below a folder, relative and sorted                                            |
 
 ## Develop
 

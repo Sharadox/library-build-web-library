@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/library-build-web-library`, newest first.
 
+## 0.3.0
+
+Actions named by their verb: the export path `list-file` is now `file-list` (`listFiles` unchanged).
+
 ## 0.2.1
 
 Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
