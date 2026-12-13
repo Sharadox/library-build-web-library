@@ -19,6 +19,8 @@ export const COPIED_EXTENSIONS = [
   ".json",
   ".glb",
   ".gltf",
+  ".pdf",
+  ".txt",
 ];
 
 const isLeftOut = (file: string) =>

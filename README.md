@@ -5,7 +5,7 @@ Builds a React component library for bundlers such as Next.js with one command, 
 1. **Clears** `distribution/`.
 2. **Compiles TypeScript** with your `tsconfig.build.json`.
 3. **Compiles Sass modules:** each `*.module.scss` becomes `*.module.css` next to the JavaScript, with `source/` on the Sass load path.
-4. **Copies assets as they are:** CSS, Sass partials and tokens (so applications can `@use` them), fonts, images, JSON data, 3D models.
+4. **Copies assets as they are:** CSS, Sass partials and tokens (so applications can `@use` them), fonts, images, JSON data, 3D models, PDFs and texts (a brand library's generated print files and phrases).
 5. **Points the JavaScript at the compiled CSS:** `./index.module.scss` becomes `./index.module.css`, so applications need no Sass.
 
 Unit, benchmark and end-to-end tests, `test-fixture/` folders and screenshot snapshots are never copied.
