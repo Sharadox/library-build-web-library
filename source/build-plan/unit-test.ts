@@ -27,3 +27,10 @@ test("compiles Sass modules, copies assets and leaves tests out", () => {
     ],
   });
 });
+
+test("copies print files and texts, as a brand library's generated assets", () => {
+  expect(buildPlan(["logotype/index.pdf", "name/index.txt", "notes.md"]).copy).toEqual([
+    "logotype/index.pdf",
+    "name/index.txt",
+  ]);
+});

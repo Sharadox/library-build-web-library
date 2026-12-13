@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/library-build-web-library`, newest first.
 
+## 0.3.1
+
+PDFs and texts are copied into the build as they are, so a brand library's print files and phrases ship with its other generated assets.
+
 ## 0.3.0
 
 Actions named by their verb: the export path `list-file` is now `file-list` (`listFiles` unchanged).
