@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/library-build-web-library`, newest first.
 
+## 0.3.2
+
+Luis Pires Decor: account system 0.41 and the Application, open only to the owner
+
 ## 0.3.1
 
 PDFs and texts are copied into the build as they are, so a brand library's print files and phrases ship with its other generated assets.
