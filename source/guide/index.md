@@ -22,7 +22,7 @@ Unit, benchmark and end-to-end tests, `test-fixture/` folders and screenshot sna
 ## `documentation-generate`
 
 The JSDoc in the code is the one source of a library's documentation. `documentation-generate` reads it through
-TypeDoc (every `index.ts(x)` and `type.ts` under `source/`, a module per folder, leaving out test fixtures and
+TypeDoc (every `index.ts(x)` and `type.ts` under `source/`, a module per folder, leaving out test fixtures, `entry/` scripts and
 `typedoc.json`'s `exclude` globs), with the package's description and homepage and this guide
 (`source/guide/index.md`: what no single export says), and writes:
 

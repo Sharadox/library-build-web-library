@@ -23,6 +23,8 @@ import type {
 const LONGEST_TYPE = 160;
 /** How many keys a long object type shows before `… N more`. */
 const SHOWN_KEYS = 8;
+/** Folders that are never modules: test fixtures, and the scripts a package script runs (`<thing>/entry/index.ts`). */
+const SKIPPED_FOLDERS = new Set(["test-fixture", "entry"]);
 /** The files that make a module: its code and its types. */
 const MODULE_FILES = new Set(["index.ts", "index.tsx", "type.ts"]);
 
@@ -42,7 +44,7 @@ function moduleFiles(root: string, exclude: readonly string[]): string[] {
     for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
       const path = `${folder}/${entry.name}`;
       if (entry.isDirectory()) {
-        if (entry.name !== "test-fixture") visit(path);
+        if (!SKIPPED_FOLDERS.has(entry.name)) visit(path);
       } else if (MODULE_FILES.has(entry.name) && !exclude.some((glob) => matchesGlob(path, glob))) found.push(path);
     }
   };
@@ -169,7 +171,7 @@ async function modulesRead(
 /**
  * A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and,
  * through TypeDoc, the JSDoc and types of every module: each `index.ts(x)` and `type.ts` under `source/` (test
- * fixtures and the globs in `typedoc.json`'s `exclude` left out), its exports in source order, a module per folder.
+ * fixtures, `entry/` scripts and the globs in `typedoc.json`'s `exclude` left out), its exports in source order, a module per folder.
  *
  * @example
  * const documentation = await documentationRead({ root: "." });
