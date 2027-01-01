@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/library-build-web-library",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Builds Sharadox component libraries: TypeScript to distribution/, Sass modules to CSS, assets copied and style imports rewritten, with one command.",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -60,7 +60,7 @@
     "type": "git",
     "url": "git+https://github.com/Sharadox/library-build-web-library.git"
   },
-  "homepage": "https://github.com/Sharadox/library-build-web-library#readme",
+  "homepage": "https://sharadox.com/en/documentation/library-build-web-library",
   "devDependencies": {
     "@sharadox/es-lint-configuration-web-library": "^0.1.5",
     "@sharadox/prettier-configuration-web-library": "^0.1.4",

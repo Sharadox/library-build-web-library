@@ -31,7 +31,9 @@ describe("documentationGenerate", () => {
     const documentation = JSON.parse(read(root, "documentation.json"));
     expect(documentation.name).toBe("@example/greeting-library");
     expect(read(root, "documentation.json")).toContain('"name": "@example/greeting-library",\n');
-    expect(read(root, "llms.txt")).toContain("#### `greet` (function)");
+    expect(read(root, "llms.txt")).toContain(
+      "- `greet(properties: GreetingOptions): string`: A greeting for someone, as `Hello, <name>`.",
+    );
     expect(read(root, "README.md").startsWith("# @example/greeting-library\n\nSays hello.\n")).toBe(true);
     expect(JSON.parse(read(root, "package.json"))).toMatchObject({
       files: ["distribution", "documentation.json"],
