@@ -1,0 +1,8 @@
+{
+  "name": "@example/greeting-library",
+  "version": "1.2.3",
+  "description": "Says hello.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "homepage": "https://example.com/documentation/greeting-library",
+  "type": "module"
+}

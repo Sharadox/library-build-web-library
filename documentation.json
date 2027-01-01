@@ -1,0 +1,537 @@
+{
+  "name": "@sharadox/library-build-web-library",
+  "description": "Builds Sharadox component libraries: TypeScript to distribution/, Sass modules to CSS, assets copied and style imports rewritten, with one command.",
+  "homepage": "https://github.com/Sharadox/library-build-web-library#readme",
+  "install": "pnpm add -D @sharadox/library-build-web-library",
+  "guide": "Builds a React component library for bundlers such as Next.js with one command, so no library needs its own build\nscripts, and writes its documentation from its JSDoc with another.\n\n## `library-build`\n\n1. **Clears** `distribution/`.\n2. **Compiles TypeScript** with your `tsconfig.build.json`.\n3. **Compiles Sass modules:** each `*.module.scss` becomes `*.module.css` next to the JavaScript, with `source/` on\n   the Sass load path (and style-web-library's `distribution/`, for `@use \"style-helper\"`).\n4. **Copies assets as they are:** CSS, Sass partials and tokens (so applications can `@use` them), fonts, images, JSON\n   data, 3D models, PDFs and texts (a brand library's generated print files and phrases).\n5. **Points the JavaScript at the compiled CSS:** `./index.module.scss` becomes `./index.module.css`, so applications\n   need no Sass.\n\nUnit, benchmark and end-to-end tests, `test-fixture/` folders and screenshot snapshots are never copied.\n\n```jsonc\n// package.json\n{ \"scripts\": { \"build\": \"library-build\" } }\n```\n\n## `documentation-generate`\n\nThe JSDoc in the code is the one source of a library's documentation. `documentation-generate` reads it through\nTypeDoc (every `index.ts(x)` and `type.ts` under `source/`, a module per folder, leaving out test fixtures, `entry/` scripts and\n`typedoc.json`'s `exclude` globs), with the package's description and homepage and this guide\n(`source/guide/index.md`: what no single export says), and writes:\n\n- `documentation.json`: the whole documentation as data (`Documentation`), added to the package's published `files`\n  and `exports` (`<package>/documentation.json`), for the sites that draw documentation pages from it;\n- `llms.txt`: the same for AI assistants, in Markdown;\n- `README.md`: short, for GitHub and npm: the description, the install command and where the full documentation is\n  (the package's homepage).\n\nNever edit those three by hand: change the JSDoc or the guide, then run it again. `documentation-generate --check`\nwrites nothing and fails when any of them is out of date, for continuous integration:\n\n```jsonc\n// package.json\n{ \"scripts\": { \"documentation:build\": \"documentation-generate\", \"lint\": \"eslint . && documentation-generate --check\" } }\n```",
+  "modules": [
+    {
+      "name": "build-plan",
+      "summary": "",
+      "exports": [
+        {
+          "name": "COPIED_EXTENSIONS",
+          "kind": "constant",
+          "import": "@sharadox/library-build-web-library/build-plan",
+          "signatures": ["COPIED_EXTENSIONS: string[]"],
+          "summary": "File endings copied into the build as they are.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "buildPlan",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/build-plan",
+          "signatures": ["buildPlan(files: readonly string[]): BuildPlan"],
+          "summary": "Decides what the build does with each source file besides TypeScript: Sass modules are compiled, assets are\ncopied (Sass included, so applications can `@use` a library's tokens), and tests, fixtures and snapshots are left\nout.",
+          "examples": [
+            "buildPlan([\"button/index.tsx\", \"button/index.module.scss\", \"font/geist.woff2\"]);\n// { compile: [\"button/index.module.scss\"], copy: [\"button/index.module.scss\", \"font/geist.woff2\"] }"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "BuildPlan",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/build-plan/type",
+          "signatures": ["interface BuildPlan"],
+          "summary": "What happens to each non-TypeScript file of a library's source.",
+          "examples": [],
+          "members": [
+            {
+              "name": "compile",
+              "type": "string[]",
+              "optional": false,
+              "summary": "Sass modules compiled to CSS next to the JavaScript (`index.module.scss` → `index.module.css`).",
+              "default": ""
+            },
+            {
+              "name": "copy",
+              "type": "string[]",
+              "optional": false,
+              "summary": "Files copied as they are (CSS, Sass partials and tokens, fonts, images, JSON data).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "documentation-generate",
+      "summary": "",
+      "exports": [
+        {
+          "name": "documentationGenerate",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/documentation-generate",
+          "signatures": [
+            "documentationGenerate(properties: DocumentationGenerateOptions): Promise<DocumentationGenerateResult>"
+          ],
+          "summary": "Writes a package's documentation from its one source, its JSDoc (`documentationRead`): `documentation.json` (the\ndata its documentation pages are drawn from, added to the package's published files and exports), `llms.txt` and\nthe short README, each formatted by the package's own Prettier. With `check`, writes nothing and lists the files out\nof date, for continuous integration.",
+          "examples": [
+            "const { changed } = await documentationGenerate({ root: \".\", check: true });\nif (changed.length > 0) process.exitCode = 1;"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationGenerateOptions",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-generate/type",
+          "signatures": ["interface DocumentationGenerateOptions"],
+          "summary": "What `documentationGenerate` writes, or checks.",
+          "examples": [],
+          "members": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false,
+              "summary": "The package's folder.",
+              "default": ""
+            },
+            {
+              "name": "check",
+              "type": "boolean",
+              "optional": true,
+              "summary": "Only compares: writes nothing and lists what is out of date.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationGenerateResult",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-generate/type",
+          "signatures": ["interface DocumentationGenerateResult"],
+          "summary": "What `documentationGenerate` found.",
+          "examples": [],
+          "members": [
+            {
+              "name": "changed",
+              "type": "string[]",
+              "optional": false,
+              "summary": "The files written (or, when checking, out of date), relative to the package's folder.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "documentation-read",
+      "summary": "",
+      "exports": [
+        {
+          "name": "documentationRead",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/documentation-read",
+          "signatures": ["documentationRead(properties: DocumentationReadOptions): Promise<Documentation>"],
+          "summary": "A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and,\nthrough TypeDoc, the JSDoc and types of every module: each `index.ts(x)` and `type.ts` under `source/` (test\nfixtures, `entry/` scripts and the globs in `typedoc.json`'s `exclude` left out), its exports in source order, a module per folder.",
+          "examples": [
+            "const documentation = await documentationRead({ root: \".\" });\ndocumentation.modules[0].exports[0].signatures[0]; // \"greet(properties: GreetingOptions): string\""
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationKind",
+          "kind": "type",
+          "import": "@sharadox/library-build-web-library/documentation-read/type",
+          "signatures": [
+            "type DocumentationKind = \"component\" | \"function\" | \"constant\" | \"type\" | \"interface\" | \"class\" | \"enum\" | \"other\""
+          ],
+          "summary": "What an export is, as its documentation names it: a React component is a function named in PascalCase.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationMember",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-read/type",
+          "signatures": ["interface DocumentationMember"],
+          "summary": "One property of an interface or object type, or one parameter.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "optional": false,
+              "summary": "Its type, as written (long types cut, `…` at the end).",
+              "default": ""
+            },
+            {
+              "name": "optional",
+              "type": "boolean",
+              "optional": false,
+              "summary": "Whether it may be left out.",
+              "default": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": false,
+              "summary": "Its JSDoc, as Markdown; empty when it has none.",
+              "default": ""
+            },
+            {
+              "name": "default",
+              "type": "string",
+              "optional": false,
+              "summary": "Its `@defaultValue` (or `@default`); empty when it has none.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationExport",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-read/type",
+          "signatures": ["interface DocumentationExport"],
+          "summary": "One export of a module, read from its JSDoc and its types.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "kind",
+              "type": "DocumentationKind",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "import",
+              "type": "string",
+              "optional": false,
+              "summary": "The specifier it is imported from (`@sharadox/icon-web-library/icon`, `…/icon/type` for types).",
+              "default": ""
+            },
+            {
+              "name": "signatures",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "How it is called or what it holds: one line per signature (`greet(options: GreetingOptions): string`).",
+              "default": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": false,
+              "summary": "Its JSDoc's summary, as Markdown; empty when it has none.",
+              "default": ""
+            },
+            {
+              "name": "examples",
+              "type": "readonly string[]",
+              "optional": false,
+              "summary": "Its `@example` blocks' code, without their fences.",
+              "default": ""
+            },
+            {
+              "name": "members",
+              "type": "readonly DocumentationMember[]",
+              "optional": false,
+              "summary": "An interface's or object type's properties, in source order.",
+              "default": ""
+            },
+            {
+              "name": "deprecated",
+              "type": "string | null",
+              "optional": false,
+              "summary": "Its `@deprecated` note (`true` with no words reads as an empty note); `null` when it is not deprecated.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationModule",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-read/type",
+          "signatures": ["interface DocumentationModule"],
+          "summary": "One module of a package: a folder of `source/` with its `index.ts(x)` and `type.ts`.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "Its path under `source/` (`icon`, `component/button`): the part of the import after the package's name.",
+              "default": ""
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": false,
+              "summary": "The module's own comment (`@packageDocumentation` or `@module`), as Markdown; empty when it has none.",
+              "default": ""
+            },
+            {
+              "name": "exports",
+              "type": "readonly DocumentationExport[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "Documentation",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-read/type",
+          "signatures": ["interface Documentation"],
+          "summary": "A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and the\nJSDoc of every module: what `documentation.json` holds, and what its `llms.txt`, README and documentation pages are\nwritten from.",
+          "examples": [],
+          "members": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "summary": "The package's name (`@sharadox/icon-web-library`).",
+              "default": ""
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "optional": false,
+              "summary": "Its `package.json` description.",
+              "default": ""
+            },
+            {
+              "name": "homepage",
+              "type": "string",
+              "optional": false,
+              "summary": "Its `package.json` homepage: where its full documentation is read; empty when it has none.",
+              "default": ""
+            },
+            {
+              "name": "guide",
+              "type": "string",
+              "optional": false,
+              "summary": "Its guide, `source/guide/index.md`: what no single export says (concepts, setup); empty when none.",
+              "default": ""
+            },
+            {
+              "name": "install",
+              "type": "string",
+              "optional": false,
+              "summary": "The command that installs it: `pnpm add`, with `-D` for a package with a command (a build tool).",
+              "default": ""
+            },
+            {
+              "name": "modules",
+              "type": "readonly DocumentationModule[]",
+              "optional": false,
+              "summary": "Its modules, in alphabetical order.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "DocumentationReadOptions",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/documentation-read/type",
+          "signatures": ["interface DocumentationReadOptions"],
+          "summary": "Where `documentationRead` reads.",
+          "examples": [],
+          "members": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": false,
+              "summary": "The package's folder.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "documentation-readme",
+      "summary": "",
+      "exports": [
+        {
+          "name": "documentationReadme",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/documentation-readme",
+          "signatures": ["documentationReadme(documentation: Documentation): string"],
+          "summary": "A package's README, short, as GitHub and npm show it: its name, its description, how to install it, where its full\ndocumentation is (its homepage, and its `llms.txt` for AI assistants) and its license. Everything else lives in the\nJSDoc and the guide, the one source the documentation is written from.",
+          "examples": ["writeFileSync(\"README.md\", documentationReadme(await documentationRead({ root: \".\" })));"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "documentation-text",
+      "summary": "",
+      "exports": [
+        {
+          "name": "documentationExportText",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/documentation-text",
+          "signatures": ["documentationExportText(item: DocumentationExport, level: number): string"],
+          "summary": "One export as Markdown, its heading at `level`: its name and kind, its signatures, its deprecation note, its summary,\nits members and its examples, each part only when it has one.",
+          "examples": [
+            "documentationExportText(documentation.modules[0].exports[0], 4); // \"#### `greet` (function)\\n\\n```ts\\ngreet(…\""
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "documentationModuleText",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/documentation-text",
+          "signatures": [
+            "documentationModuleText(module: DocumentationModule, packageName: string, level: number): string"
+          ],
+          "summary": "One module as Markdown, its heading at `level` (its import, from the package's name), then its summary and every\nexport a level under it.",
+          "examples": [
+            "documentationModuleText(documentation.modules[0], documentation.name, 3); // \"### `@example/greeting/greeting`\\n\\n…\""
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "documentationText",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/documentation-text",
+          "signatures": ["documentationText(documentation: Documentation): string"],
+          "summary": "A package's `llms.txt` (llmstxt.org): its name, its description, where its full documentation is, its guide, how to\ninstall it, and every module's exports with their signatures, words and examples, all from its documentation.",
+          "examples": ["writeFileSync(\"llms.txt\", documentationText(await documentationRead({ root: \".\" })));"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "file-list",
+      "summary": "",
+      "exports": [
+        {
+          "name": "listFiles",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/file-list",
+          "signatures": ["listFiles(folder: string): string[]"],
+          "summary": "Every file under a folder, as paths relative to it (with `/`), sorted.",
+          "examples": [
+            "listFiles(\"source\"); // [\"component/button/index.tsx\", \"component/button/index.module.scss\", …]"
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "library-build",
+      "summary": "",
+      "exports": [
+        {
+          "name": "STYLE_HELPER_PATH",
+          "kind": "constant",
+          "import": "@sharadox/library-build-web-library/library-build",
+          "signatures": ["STYLE_HELPER_PATH: \"node_modules/@sharadox/style-web-library/distribution\""],
+          "summary": "Where style-web-library's Sass helpers are, from the package's root.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "buildLibrary",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/library-build",
+          "signatures": ["buildLibrary(properties?: LibraryBuildOptions): void"],
+          "summary": "Builds a library: clears the output, compiles TypeScript with the build project, compiles Sass modules to CSS\n(with the source folder and style-web-library's helpers on the Sass load path), copies assets and points the JavaScript at the compiled CSS.",
+          "examples": ["await buildLibrary({ print: console.log });"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "LibraryBuildOptions",
+          "kind": "interface",
+          "import": "@sharadox/library-build-web-library/library-build/type",
+          "signatures": ["interface LibraryBuildOptions"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "summary": "The library folder; the current folder by default.",
+              "default": ""
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "optional": true,
+              "summary": "Source and output folders, relative to `root`.",
+              "default": ""
+            },
+            {
+              "name": "output",
+              "type": "string",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "project",
+              "type": "string",
+              "optional": true,
+              "summary": "The TypeScript project that emits the JavaScript; `tsconfig.build.json` by default.",
+              "default": ""
+            },
+            {
+              "name": "print",
+              "type": "(line: string) => void",
+              "optional": true,
+              "summary": "Prints progress; silent by default.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "style-import",
+      "summary": "",
+      "exports": [
+        {
+          "name": "rewriteStyleImports",
+          "kind": "function",
+          "import": "@sharadox/library-build-web-library/style-import",
+          "signatures": ["rewriteStyleImports(code: string): string"],
+          "summary": "Points compiled JavaScript at compiled stylesheets: `./index.module.scss` becomes `./index.module.css`, so\napplications need no Sass to use the library.",
+          "examples": [
+            "rewriteStyleImports('import styles from \"./index.module.scss\";'); // 'import styles from \"./index.module.css\";'"
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}

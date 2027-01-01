@@ -1,13 +1,346 @@
 # @sharadox/library-build-web-library
 
-> One-command build for React component libraries: tsc → distribution/, *.module.scss → *.module.css, assets copied, style imports rewritten.
+> Builds Sharadox component libraries: TypeScript to distribution/, Sass modules to CSS, assets copied and style imports rewritten, with one command.
 
-- Command: `library-build` (package.json "build": "library-build"), uses tsconfig.build.json.
-- Copies: .css .scss .svg .png .jpg .jpeg .webp .avif .gif .ico .woff .woff2 .ttf .otf .json .glb .gltf .pdf .txt; skips *unit-test.*, *benchmark-test.*, *end-to-end-test.*, test-fixture/, snapshot/.
-- Sass load path: source/ (so `@use "style/token"` works).
-- API: buildLibrary({ root, source, output, project, print }), buildPlan(files), rewriteStyleImports(code), listFiles(folder).
-- /build-plan: buildPlan(files) → { compile, copy }; COPIED_EXTENSIONS: what the build compiles (Sass modules) and copies as is
-- /style-import: rewriteStyleImports(code): points compiled JavaScript at compiled stylesheets (.module.scss → .module.css)
-- /file-list: listFiles(folder): every file under a folder, relative, sorted
-- License: Sharadox Open Source License 0.3.0
-- Sass load path also includes node_modules/@sharadox/style-web-library/distribution (`@use "style-helper"`)
+Full documentation: https://github.com/Sharadox/library-build-web-library#readme
+
+Builds a React component library for bundlers such as Next.js with one command, so no library needs its own build
+scripts, and writes its documentation from its JSDoc with another.
+
+## `library-build`
+
+1. **Clears** `distribution/`.
+2. **Compiles TypeScript** with your `tsconfig.build.json`.
+3. **Compiles Sass modules:** each `*.module.scss` becomes `*.module.css` next to the JavaScript, with `source/` on
+   the Sass load path (and style-web-library's `distribution/`, for `@use "style-helper"`).
+4. **Copies assets as they are:** CSS, Sass partials and tokens (so applications can `@use` them), fonts, images, JSON
+   data, 3D models, PDFs and texts (a brand library's generated print files and phrases).
+5. **Points the JavaScript at the compiled CSS:** `./index.module.scss` becomes `./index.module.css`, so applications
+   need no Sass.
+
+Unit, benchmark and end-to-end tests, `test-fixture/` folders and screenshot snapshots are never copied.
+
+```jsonc
+// package.json
+{ "scripts": { "build": "library-build" } }
+```
+
+## `documentation-generate`
+
+The JSDoc in the code is the one source of a library's documentation. `documentation-generate` reads it through
+TypeDoc (every `index.ts(x)` and `type.ts` under `source/`, a module per folder, leaving out test fixtures, `entry/` scripts and
+`typedoc.json`'s `exclude` globs), with the package's description and homepage and this guide
+(`source/guide/index.md`: what no single export says), and writes:
+
+- `documentation.json`: the whole documentation as data (`Documentation`), added to the package's published `files`
+  and `exports` (`<package>/documentation.json`), for the sites that draw documentation pages from it;
+- `llms.txt`: the same for AI assistants, in Markdown;
+- `README.md`: short, for GitHub and npm: the description, the install command and where the full documentation is
+  (the package's homepage).
+
+Never edit those three by hand: change the JSDoc or the guide, then run it again. `documentation-generate --check`
+writes nothing and fails when any of them is out of date, for continuous integration:
+
+```jsonc
+// package.json
+{ "scripts": { "documentation:build": "documentation-generate", "lint": "eslint . && documentation-generate --check" } }
+```
+
+## Install
+
+```sh
+pnpm add -D @sharadox/library-build-web-library
+```
+
+## API
+
+### `@sharadox/library-build-web-library/build-plan`
+
+#### `COPIED_EXTENSIONS` (constant)
+
+```ts
+COPIED_EXTENSIONS: string[]
+```
+
+File endings copied into the build as they are.
+
+#### `buildPlan` (function)
+
+```ts
+buildPlan(files: readonly string[]): BuildPlan
+```
+
+Decides what the build does with each source file besides TypeScript: Sass modules are compiled, assets are
+copied (Sass included, so applications can `@use` a library's tokens), and tests, fixtures and snapshots are left
+out.
+
+```tsx
+buildPlan(["button/index.tsx", "button/index.module.scss", "font/geist.woff2"]);
+// { compile: ["button/index.module.scss"], copy: ["button/index.module.scss", "font/geist.woff2"] }
+```
+
+#### `BuildPlan` (interface)
+
+```ts
+interface BuildPlan
+```
+
+What happens to each non-TypeScript file of a library's source.
+
+- `compile: string[]`: Sass modules compiled to CSS next to the JavaScript (`index.module.scss` → `index.module.css`).
+- `copy: string[]`: Files copied as they are (CSS, Sass partials and tokens, fonts, images, JSON data).
+
+### `@sharadox/library-build-web-library/documentation-generate`
+
+#### `documentationGenerate` (function)
+
+```ts
+documentationGenerate(properties: DocumentationGenerateOptions): Promise<DocumentationGenerateResult>
+```
+
+Writes a package's documentation from its one source, its JSDoc (`documentationRead`): `documentation.json` (the
+data its documentation pages are drawn from, added to the package's published files and exports), `llms.txt` and
+the short README, each formatted by the package's own Prettier. With `check`, writes nothing and lists the files out
+of date, for continuous integration.
+
+```tsx
+const { changed } = await documentationGenerate({ root: ".", check: true });
+if (changed.length > 0) process.exitCode = 1;
+```
+
+#### `DocumentationGenerateOptions` (interface)
+
+```ts
+interface DocumentationGenerateOptions
+```
+
+What `documentationGenerate` writes, or checks.
+
+- `root: string`: The package's folder.
+- `check?: boolean`: Only compares: writes nothing and lists what is out of date.
+
+#### `DocumentationGenerateResult` (interface)
+
+```ts
+interface DocumentationGenerateResult
+```
+
+What `documentationGenerate` found.
+
+- `changed: string[]`: The files written (or, when checking, out of date), relative to the package's folder.
+
+### `@sharadox/library-build-web-library/documentation-read`
+
+#### `documentationRead` (function)
+
+```ts
+documentationRead(properties: DocumentationReadOptions): Promise<Documentation>
+```
+
+A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and,
+through TypeDoc, the JSDoc and types of every module: each `index.ts(x)` and `type.ts` under `source/` (test
+fixtures, `entry/` scripts and the globs in `typedoc.json`'s `exclude` left out), its exports in source order, a module per folder.
+
+```tsx
+const documentation = await documentationRead({ root: "." });
+documentation.modules[0].exports[0].signatures[0]; // "greet(properties: GreetingOptions): string"
+```
+
+#### `DocumentationKind` (type)
+
+```ts
+type DocumentationKind = "component" | "function" | "constant" | "type" | "interface" | "class" | "enum" | "other"
+```
+
+What an export is, as its documentation names it: a React component is a function named in PascalCase.
+
+#### `DocumentationMember` (interface)
+
+```ts
+interface DocumentationMember
+```
+
+One property of an interface or object type, or one parameter.
+
+- `name: string`
+- `type: string`: Its type, as written (long types cut, `…` at the end).
+- `optional: boolean`: Whether it may be left out.
+- `summary: string`: Its JSDoc, as Markdown; empty when it has none.
+- `default: string`: Its `@defaultValue` (or `@default`); empty when it has none.
+
+#### `DocumentationExport` (interface)
+
+```ts
+interface DocumentationExport
+```
+
+One export of a module, read from its JSDoc and its types.
+
+- `name: string`
+- `kind: DocumentationKind`
+- `import: string`: The specifier it is imported from (`@sharadox/icon-web-library/icon`, `…/icon/type` for types).
+- `signatures: readonly string[]`: How it is called or what it holds: one line per signature (`greet(options: GreetingOptions): string`).
+- `summary: string`: Its JSDoc's summary, as Markdown; empty when it has none.
+- `examples: readonly string[]`: Its `@example` blocks' code, without their fences.
+- `members: readonly DocumentationMember[]`: An interface's or object type's properties, in source order.
+- `deprecated: string | null`: Its `@deprecated` note (`true` with no words reads as an empty note); `null` when it is not deprecated.
+
+#### `DocumentationModule` (interface)
+
+```ts
+interface DocumentationModule
+```
+
+One module of a package: a folder of `source/` with its `index.ts(x)` and `type.ts`.
+
+- `name: string`: Its path under `source/` (`icon`, `component/button`): the part of the import after the package's name.
+- `summary: string`: The module's own comment (`@packageDocumentation` or `@module`), as Markdown; empty when it has none.
+- `exports: readonly DocumentationExport[]`
+
+#### `Documentation` (interface)
+
+```ts
+interface Documentation
+```
+
+A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and the
+JSDoc of every module: what `documentation.json` holds, and what its `llms.txt`, README and documentation pages are
+written from.
+
+- `name: string`: The package's name (`@sharadox/icon-web-library`).
+- `description: string`: Its `package.json` description.
+- `homepage: string`: Its `package.json` homepage: where its full documentation is read; empty when it has none.
+- `guide: string`: Its guide, `source/guide/index.md`: what no single export says (concepts, setup); empty when none.
+- `install: string`: The command that installs it: `pnpm add`, with `-D` for a package with a command (a build tool).
+- `modules: readonly DocumentationModule[]`: Its modules, in alphabetical order.
+
+#### `DocumentationReadOptions` (interface)
+
+```ts
+interface DocumentationReadOptions
+```
+
+Where `documentationRead` reads.
+
+- `root: string`: The package's folder.
+
+### `@sharadox/library-build-web-library/documentation-readme`
+
+#### `documentationReadme` (function)
+
+```ts
+documentationReadme(documentation: Documentation): string
+```
+
+A package's README, short, as GitHub and npm show it: its name, its description, how to install it, where its full
+documentation is (its homepage, and its `llms.txt` for AI assistants) and its license. Everything else lives in the
+JSDoc and the guide, the one source the documentation is written from.
+
+```tsx
+writeFileSync("README.md", documentationReadme(await documentationRead({ root: "." })));
+```
+
+### `@sharadox/library-build-web-library/documentation-text`
+
+#### `documentationExportText` (function)
+
+```ts
+documentationExportText(item: DocumentationExport, level: number): string
+```
+
+One export as Markdown, its heading at `level`: its name and kind, its signatures, its deprecation note, its summary,
+its members and its examples, each part only when it has one.
+
+```tsx
+documentationExportText(documentation.modules[0].exports[0], 4); // "#### `greet` (function)\n\n```ts\ngreet(…"
+```
+
+#### `documentationModuleText` (function)
+
+```ts
+documentationModuleText(module: DocumentationModule, packageName: string, level: number): string
+```
+
+One module as Markdown, its heading at `level` (its import, from the package's name), then its summary and every
+export a level under it.
+
+```tsx
+documentationModuleText(documentation.modules[0], documentation.name, 3); // "### `@example/greeting/greeting`\n\n…"
+```
+
+#### `documentationText` (function)
+
+```ts
+documentationText(documentation: Documentation): string
+```
+
+A package's `llms.txt` (llmstxt.org): its name, its description, where its full documentation is, its guide, how to
+install it, and every module's exports with their signatures, words and examples, all from its documentation.
+
+```tsx
+writeFileSync("llms.txt", documentationText(await documentationRead({ root: "." })));
+```
+
+### `@sharadox/library-build-web-library/file-list`
+
+#### `listFiles` (function)
+
+```ts
+listFiles(folder: string): string[]
+```
+
+Every file under a folder, as paths relative to it (with `/`), sorted.
+
+```tsx
+listFiles("source"); // ["component/button/index.tsx", "component/button/index.module.scss", …]
+```
+
+### `@sharadox/library-build-web-library/library-build`
+
+#### `STYLE_HELPER_PATH` (constant)
+
+```ts
+STYLE_HELPER_PATH: "node_modules/@sharadox/style-web-library/distribution"
+```
+
+Where style-web-library's Sass helpers are, from the package's root.
+
+#### `buildLibrary` (function)
+
+```ts
+buildLibrary(properties?: LibraryBuildOptions): void
+```
+
+Builds a library: clears the output, compiles TypeScript with the build project, compiles Sass modules to CSS
+(with the source folder and style-web-library's helpers on the Sass load path), copies assets and points the JavaScript at the compiled CSS.
+
+```tsx
+await buildLibrary({ print: console.log });
+```
+
+#### `LibraryBuildOptions` (interface)
+
+```ts
+interface LibraryBuildOptions
+```
+
+- `root?: string`: The library folder; the current folder by default.
+- `source?: string`: Source and output folders, relative to `root`.
+- `output?: string`
+- `project?: string`: The TypeScript project that emits the JavaScript; `tsconfig.build.json` by default.
+- `print?: (line: string) => void`: Prints progress; silent by default.
+
+### `@sharadox/library-build-web-library/style-import`
+
+#### `rewriteStyleImports` (function)
+
+```ts
+rewriteStyleImports(code: string): string
+```
+
+Points compiled JavaScript at compiled stylesheets: `./index.module.scss` becomes `./index.module.css`, so
+applications need no Sass to use the library.
+
+```tsx
+rewriteStyleImports('import styles from "./index.module.scss";'); // 'import styles from "./index.module.css";'
+```

@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/library-build-web-library`, newest first.
 
+## 0.4.0
+
+documentation-generate: a package's documentation.json, llms.txt and short README written from its JSDoc (through TypeDoc) and its guide, source/guide/index.md; --check lists what is out of date. documentationRead, documentationText, documentationModuleText, documentationExportText and documentationReadme from code.
+
 ## 0.3.2
 
 Luis Pires Decor: account system 0.41 and the Application, open only to the owner
