@@ -167,7 +167,7 @@ async function modulesRead(
 }
 
 /**
- * A package's whole documentation, read from its `package.json`, its guide (`source/documentation/index.md`) and,
+ * A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and,
  * through TypeDoc, the JSDoc and types of every module: each `index.ts(x)` and `type.ts` under `source/` (test
  * fixtures and the globs in `typedoc.json`'s `exclude` left out), its exports in source order, a module per folder.
  *
@@ -184,7 +184,7 @@ export async function documentationRead({ root }: DocumentationReadOptions): Pro
   const files = moduleFiles(root, exclude);
   const modules = new Map<string, DocumentationModule>();
   if (files.length > 0) await modulesRead(root, files, manifest.name!, modules);
-  const guide = join(root, "source/documentation/index.md");
+  const guide = join(root, "source/guide/index.md");
   return {
     name: manifest.name!,
     description: manifest.description ?? "",

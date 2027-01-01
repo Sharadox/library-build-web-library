@@ -68,4 +68,9 @@ describe("documentationGenerate", () => {
     expect(read(root, "documentation.json").endsWith("\n}\n")).toBe(true);
     expect(read(root, "documentation.json")).toContain('"signatures": [\n');
   });
+
+  test("this package's own documentation.json, llms.txt and README are written from its JSDoc and guide", async () => {
+    const root = fileURLToPath(new URL("../../", import.meta.url));
+    expect(await documentationGenerate({ root, check: true })).toEqual({ changed: [] });
+  }, 30_000);
 });

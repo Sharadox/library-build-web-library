@@ -30,7 +30,7 @@ Unit, benchmark and end-to-end tests, `test-fixture/` folders and screenshot sna
 The JSDoc in the code is the one source of a library's documentation. `documentation-generate` reads it through
 TypeDoc (every `index.ts(x)` and `type.ts` under `source/`, a module per folder, leaving out test fixtures and
 `typedoc.json`'s `exclude` globs), with the package's description and homepage and this guide
-(`source/documentation/index.md`: what no single export says), and writes:
+(`source/guide/index.md`: what no single export says), and writes:
 
 - `documentation.json`: the whole documentation as data (`Documentation`), added to the package's published `files`
   and `exports` (`<package>/documentation.json`), for the sites that draw documentation pages from it;
@@ -137,7 +137,7 @@ What `documentationGenerate` found.
 documentationRead(properties: DocumentationReadOptions): Promise<Documentation>
 ```
 
-A package's whole documentation, read from its `package.json`, its guide (`source/documentation/index.md`) and,
+A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and,
 through TypeDoc, the JSDoc and types of every module: each `index.ts(x)` and `type.ts` under `source/` (test
 fixtures and the globs in `typedoc.json`'s `exclude` left out), its exports in source order, a module per folder.
 
@@ -203,14 +203,14 @@ One module of a package: a folder of `source/` with its `index.ts(x)` and `type.
 interface Documentation
 ```
 
-A package's whole documentation, read from its `package.json`, its guide (`source/documentation/index.md`) and the
+A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and the
 JSDoc of every module: what `documentation.json` holds, and what its `llms.txt`, README and documentation pages are
 written from.
 
 - `name: string`: The package's name (`@sharadox/icon-web-library`).
 - `description: string`: Its `package.json` description.
 - `homepage: string`: Its `package.json` homepage: where its full documentation is read; empty when it has none.
-- `guide: string`: Its guide, `source/documentation/index.md`: what no single export says (concepts, setup); empty when none.
+- `guide: string`: Its guide, `source/guide/index.md`: what no single export says (concepts, setup); empty when none.
 - `install: string`: The command that installs it: `pnpm add`, with `-D` for a package with a command (a build tool).
 - `modules: readonly DocumentationModule[]`: Its modules, in alphabetical order.
 

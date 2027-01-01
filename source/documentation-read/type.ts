@@ -43,7 +43,7 @@ export interface DocumentationModule {
 }
 
 /**
- * A package's whole documentation, read from its `package.json`, its guide (`source/documentation/index.md`) and the
+ * A package's whole documentation, read from its `package.json`, its guide (`source/guide/index.md`) and the
  * JSDoc of every module: what `documentation.json` holds, and what its `llms.txt`, README and documentation pages are
  * written from.
  */
@@ -54,7 +54,7 @@ export interface Documentation {
   description: string;
   /** Its `package.json` homepage: where its full documentation is read; empty when it has none. */
   homepage: string;
-  /** Its guide, `source/documentation/index.md`: what no single export says (concepts, setup); empty when none. */
+  /** Its guide, `source/guide/index.md`: what no single export says (concepts, setup); empty when none. */
   guide: string;
   /** The command that installs it: `pnpm add`, with `-D` for a package with a command (a build tool). */
   install: string;

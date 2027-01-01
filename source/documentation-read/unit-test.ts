@@ -146,7 +146,7 @@ describe("documentationRead", () => {
 
   test("reads a package without a guide, a homepage or a TypeDoc configuration", async () => {
     const root = copyDocumentationFixture();
-    rmSync(join(root, "source/documentation"), { recursive: true });
+    rmSync(join(root, "source/guide"), { recursive: true });
     rmSync(join(root, "typedoc.json"));
     writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@example/plain", version: "0.1.0" }));
     const documentation = await documentationRead({ root });
