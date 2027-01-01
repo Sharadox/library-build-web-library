@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/library-build-web-library`, newest first.
 
+## 0.4.1
+
+llms.txt is an index: each export in a line (its signatures and the first sentence of its JSDoc), the rest left to the full documentation; the homepage is the library's section of sharadox.com/documentation.
+
 ## 0.4.0
 
 documentation-generate: a package's documentation.json, llms.txt and short README written from its JSDoc (through TypeDoc) and its guide, source/guide/index.md; --check lists what is out of date. documentationRead, documentationText, documentationModuleText, documentationExportText and documentationReadme from code.

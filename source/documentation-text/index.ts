@@ -52,22 +52,47 @@ export function documentationModuleText(module: DocumentationModule, packageName
     .join("\n\n");
 }
 
+/** The first sentence of some words, on one line: up to the first `.`, `!` or `?` followed by a space or the end. */
+function firstSentence(words: string): string {
+  const line = words.replace(/\s+/g, " ").trim();
+  return /^.*?[.!?](?= |$)/.exec(line)?.[0] ?? line;
+}
+
+/** One export as a line of the API index: its signatures, the first sentence of its summary, its deprecation note. */
+function exportLine(item: DocumentationExport): string {
+  const summary = item.summary ? `: ${firstSentence(item.summary)}` : "";
+  const deprecated = item.deprecated === null ? "" : ` (deprecated: ${item.deprecated})`;
+  return `- ${item.signatures.map((signature) => `\`${signature}\``).join(", ")}${summary}${deprecated}`;
+}
+
 /**
  * A package's `llms.txt` (llmstxt.org): its name, its description, where its full documentation is, its guide, how to
- * install it, and every module's exports with their signatures, words and examples, all from its documentation.
+ * install it, and an index of every module's exports, each in a line (its signature and the first sentence of its
+ * JSDoc), the rest of their words, properties and examples left to the full documentation.
  *
  * @example
  * writeFileSync("llms.txt", documentationText(await documentationRead({ root: "." })));
  */
 export function documentationText(documentation: Documentation): string {
+  const more = documentation.homepage ? `${documentation.homepage}.` : "its JSDoc.";
   return `${[
     `# ${documentation.name}`,
     documentation.description && `> ${documentation.description}`,
     documentation.homepage && `Full documentation: ${documentation.homepage}`,
     documentation.guide,
     `## Install\n\n${fence("sh", documentation.install)}`,
-    documentation.modules.length > 0 ? "## API" : "",
-    ...documentation.modules.map((module) => documentationModuleText(module, documentation.name, 3)),
+    documentation.modules.length > 0
+      ? `## API\n\nEach export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: ${more}`
+      : "",
+    ...documentation.modules.map((module) =>
+      [
+        `### \`${documentation.name}/${module.name}\``,
+        module.summary && firstSentence(module.summary),
+        module.exports.map(exportLine).join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+    ),
   ]
     .filter(Boolean)
     .join("\n\n")}\n`;

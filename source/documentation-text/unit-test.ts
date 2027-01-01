@@ -88,7 +88,7 @@ describe("documentationModuleText", () => {
 });
 
 describe("documentationText", () => {
-  test("writes the package's llms.txt: title, description, where to read more, guide, install and API", () => {
+  test("writes the package's llms.txt: title, description, where to read more, guide, install and an API index", () => {
     const text = documentationText(DOCUMENTATION);
     expect(text).toBe(
       [
@@ -108,9 +108,32 @@ describe("documentationText", () => {
         "",
         "## API",
         "",
-        documentationModuleText(DOCUMENTATION.modules[0]!, "@example/greeting", 3),
+        "Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://example.com/documentation/greeting.",
+        "",
+        "### `@example/greeting/greeting`",
+        "",
+        "Greetings.",
+        "",
+        "- `greet(properties: GreetingOptions): string`: A greeting for someone.",
+        "- `interface GreetingOptions` (deprecated: Use `SpokenGreetingOptions`.)",
         "",
       ].join("\n"),
+    );
+  });
+
+  test("keeps only the first sentence of a summary, on one line, and points at the JSDoc without a homepage", () => {
+    const module = {
+      name: "long",
+      summary: "The long module. It has more.",
+      exports: [
+        { ...GREET, summary: "First, with `a.b`\nin it. Then a second.", signatures: ["a()", "b()"] },
+        { ...GREET, summary: "Words without a full stop", signatures: ["c()"] },
+      ],
+    };
+    const text = documentationText({ ...DOCUMENTATION, homepage: "", modules: [module] });
+    expect(text).toContain("Its properties, examples and the rest of its words: its JSDoc.\n");
+    expect(text).toContain(
+      "### `@example/greeting/long`\n\nThe long module.\n\n- `a()`, `b()`: First, with `a.b` in it.\n",
     );
   });
 
